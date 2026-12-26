@@ -1,9 +1,3 @@
-/**
- * Centralized API & WebSocket Service
- * Automatically reads API Base URL and WebSocket Base URL from environment variables.
- * In production on Vercel, set VITE_API_BASE_URL=https://your-backend.onrender.com
- */
-
 import {
   SystemOverviewData,
   SLOMetricsData,
@@ -12,125 +6,147 @@ import {
   PostMortemData,
   TopologyMeshData,
   TelemetryAlertItem,
+  IncidentListItem,
+  RunbooksResponse,
+  RunbookSearchResult,
+  ApprovalsResponse,
+  SkillsSearchResponse,
+  GenUIPart,
+  AgentToolTrace,
 } from '../types';
 
-// Helper to determine the API base URL
 export const getApiBaseUrl = (): string => {
   const envUrl = import.meta.env.VITE_API_BASE_URL;
   if (envUrl && typeof envUrl === 'string' && envUrl.trim() !== '') {
-    return envUrl.replace(/\/+$/, ''); // Strip trailing slashes
+    return envUrl.replace(/\/+$/, '');
   }
-  // Default to local backend during development
   return 'http://localhost:8000';
 };
 
-// Helper to determine the WebSocket base URL
 export const getWsBaseUrl = (): string => {
   const envWs = import.meta.env.VITE_WS_BASE_URL;
   if (envWs && typeof envWs === 'string' && envWs.trim() !== '') {
     return envWs.replace(/\/+$/, '');
   }
-
   const httpUrl = getApiBaseUrl();
-  if (httpUrl.startsWith('https://')) {
-    return httpUrl.replace('https://', 'wss://');
-  } else if (httpUrl.startsWith('http://')) {
-    return httpUrl.replace('http://', 'ws://');
-  }
+  if (httpUrl.startsWith('https://')) return httpUrl.replace('https://', 'wss://');
+  if (httpUrl.startsWith('http://')) return httpUrl.replace('http://', 'ws://');
   return 'ws://localhost:8000';
 };
 
 export const API_BASE_URL = getApiBaseUrl();
 export const WS_BASE_URL = getWsBaseUrl();
 
-/**
- * Generic API fetch wrapper with timeout and JSON parsing
- */
-async function apiRequest<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+async function apiRequest<T>(
+  endpoint: string,
+  options: RequestInit = {},
+  timeoutMs = 12000
+): Promise<T> {
   const url = `${getApiBaseUrl()}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
-  
+  const controller = new AbortController();
+  const timer = setTimeout(() => {
+    controller.abort(new DOMException(`Request timed out after ${Math.round(timeoutMs / 1000)}s`, 'TimeoutError'));
+  }, timeoutMs);
+
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
-    ...(options.headers as Record<string, string> || {}),
+    ...((options.headers as Record<string, string>) || {}),
   };
 
-  const response = await fetch(url, {
-    ...options,
-    headers,
-  });
-
-  if (!response.ok) {
-    const errorText = await response.text().catch(() => response.statusText);
-    throw new Error(`API Error [${response.status} ${response.statusText}]: ${errorText}`);
+  try {
+    const response = await fetch(url, {
+      ...options,
+      headers,
+      signal: options.signal || controller.signal,
+    });
+    if (!response.ok) {
+      const errorText = await response.text().catch(() => response.statusText);
+      throw new Error(`API ${response.status}: ${errorText || response.statusText}`);
+    }
+    return response.json();
+  } catch (err) {
+    if (err instanceof DOMException && (err.name === 'TimeoutError' || err.name === 'AbortError')) {
+      throw new Error(`Request timed out after ${Math.round(timeoutMs / 1000)}s. The backend may still be completing the action.`);
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
   }
-
-  return response.json();
 }
 
-/**
- * Incident Response API Client
- */
 export const ApiService = {
-  // System Health
-  checkHealth: async () => {
-    return apiRequest<{ status: string; timestamp?: string; model?: string }>('/health');
-  },
+  checkHealth: () =>
+    apiRequest<{ status: string; service?: string; version?: string; model?: string }>('/health'),
 
-  // System Overview
-  getSystemOverview: async () => {
-    return apiRequest<SystemOverviewData>('/api/v1/system/overview');
-  },
+  getSystemOverview: () => apiRequest<SystemOverviewData>('/api/v1/system/overview'),
 
-  // Topology Mesh
-  getTopologyMesh: async () => {
-    return apiRequest<TopologyMeshData>('/api/v1/topology/mesh');
-  },
+  getTopologyMesh: () => apiRequest<TopologyMeshData>('/api/v1/topology/mesh'),
 
-  // Inject Chaos Experiment
-  injectChaos: async (experimentId: string, targetService?: string) => {
-    return apiRequest<{
+  injectChaos: (experimentId: string, targetService?: string, dryRun = true) =>
+    apiRequest<{
       success: boolean;
       incident_id: string;
       scenario: string;
       status: string;
       spawned_at: string;
-      remediation_proposed?: any;
-    }>('/api/v1/chaos/inject', {
-      method: 'POST',
-      body: JSON.stringify({
-        experiment_id: experimentId,
-        target_service: targetService,
-        dry_run: true,
-      }),
-    });
-  },
+      email_dispatched?: boolean;
+      remediation_proposed?: unknown;
+    }>(
+      '/api/v1/chaos/inject',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          experiment_id: experimentId,
+          target_service: targetService,
+          dry_run: dryRun,
+        }),
+      },
+      35000
+    ),
 
-  // Fetch Alerts
-  getAlerts: async (statusFilter?: string, limit: number = 10) => {
+  getAlerts: (statusFilter?: string, limit = 50) => {
     const query = new URLSearchParams();
     if (statusFilter) query.append('status_filter', statusFilter);
-    if (limit) query.append('limit', limit.toString());
-    const queryString = query.toString() ? `?${query.toString()}` : '';
-    return apiRequest<TelemetryAlertItem[]>(`/api/v1/alerts${queryString}`);
+    query.append('limit', String(limit));
+    return apiRequest<TelemetryAlertItem[]>(`/api/v1/alerts?${query.toString()}`);
   },
 
-  // Clear all Alerts
-  clearAlerts: async () => {
-    return apiRequest<{ success: boolean; deleted_count: number; message: string }>('/api/v1/alerts', {
+  clearAlerts: () =>
+    apiRequest<{ success: boolean; deleted_count: number; message: string }>('/api/v1/alerts', {
       method: 'DELETE',
-    });
-  },
+    }),
 
-  // Reset entire system to 0 errors nominal baseline
-  resetSystemNominal: async () => {
-    return apiRequest<{ success: boolean; message: string }>('/api/v1/system/reset', {
+  resetSystemNominal: () =>
+    apiRequest<{ success: boolean; message: string }>('/api/v1/system/reset', {
       method: 'POST',
-    });
+    }),
+
+  getIncidents: (limit = 50, statusFilter?: string) => {
+    const query = new URLSearchParams();
+    query.append('limit', String(limit));
+    if (statusFilter) query.append('status_filter', statusFilter);
+    return apiRequest<IncidentListItem[]>(`/api/incidents?${query.toString()}`);
   },
 
-  // Active Incident State
-  getActiveIncident: async () => {
-    return apiRequest<{
+  getIncidentDetails: (incidentId: string) =>
+    apiRequest<{
+      incident: {
+        id: string;
+        title: string;
+        description: string;
+        severity: string;
+        status: string;
+        source: string;
+        created_at: string;
+        postmortem?: string | null;
+      };
+      alerts: Array<Record<string, unknown>>;
+      actions: Array<Record<string, unknown>>;
+      timeline: Array<{ id: string; event_type: string; description: string; actor: string; created_at: string }>;
+    }>(`/api/incidents/${encodeURIComponent(incidentId)}`),
+
+  getActiveIncident: () =>
+    apiRequest<{
       incident_id: string | null;
       title: string;
       service: string;
@@ -142,62 +158,105 @@ export const ApiService = {
       duration: string;
       blast_radius: string;
       status: string;
-    }>('/api/v1/incidents/active');
-  },
+    }>('/api/v1/incidents/active'),
 
-  // Incident Triage Analysis
-  getIncidentTriage: async (incidentId: string) => {
-    return apiRequest<IncidentTriageData>(`/api/v1/incidents/${incidentId}/triage`);
-  },
+  getIncidentTriage: (incidentId: string) =>
+    apiRequest<IncidentTriageData>(`/api/v1/incidents/${encodeURIComponent(incidentId)}/triage`),
 
-  // Incident Pipeline Steps
-  getIncidentPipeline: async (incidentId: string) => {
-    return apiRequest<IncidentPipelineData>(`/api/v1/incidents/${incidentId}/pipeline`);
-  },
+  getIncidentPipeline: (incidentId: string) =>
+    apiRequest<IncidentPipelineData>(`/api/v1/incidents/${encodeURIComponent(incidentId)}/pipeline`),
 
-  // Execute Remediation
-  executeRemediation: async (incidentId: string, operatorId?: string) => {
-    return apiRequest<{
+  executeRemediation: (incidentId: string, operatorId = 'ward-operator') =>
+    apiRequest<{
       success: boolean;
       incident_id: string;
       executed_command: string;
       operator_id: string;
-      result: any;
-      receipt: any;
-    }>(`/api/v1/incidents/${incidentId}/execute`, {
+      result: unknown;
+      receipt: unknown;
+    }>(`/api/v1/incidents/${encodeURIComponent(incidentId)}/execute`, {
       method: 'POST',
       body: JSON.stringify({
         override_approval: true,
-        operator_id: operatorId || 'p.venkatsai333@gmail.com',
+        operator_id: operatorId,
       }),
-    });
-  },
+    }),
 
-  // SLO & MTTR Metrics
-  getSLOMetrics: async (range: string = '1h') => {
-    return apiRequest<SLOMetricsData>(`/api/v1/metrics/slo?range=${encodeURIComponent(range)}`);
-  },
+  getSLOMetrics: (range = '24h') =>
+    apiRequest<SLOMetricsData>(`/api/v1/metrics/slo?range=${encodeURIComponent(range)}`),
 
-  // Post-Mortem Dossier
-  getPostMortem: async (incidentId: string) => {
-    return apiRequest<PostMortemData>(`/api/v1/incidents/${incidentId}/postmortem`);
-  },
+  getPostMortem: (incidentId: string) =>
+    apiRequest<PostMortemData>(`/api/v1/incidents/${encodeURIComponent(incidentId)}/postmortem`),
 
-  // Trigger Inbound Webhook Alert
-  sendWebhookAlert: async (alertPayload: Record<string, any>) => {
-    return apiRequest<any>('/webhook/alerts', {
+  sendWebhookAlert: (alertPayload: Record<string, unknown>) =>
+    apiRequest<unknown>('/webhook/alerts', {
       method: 'POST',
       body: JSON.stringify(alertPayload),
-    });
+    }),
+
+  sendTestEmail: (payload: { to_email?: string; title?: string; severity?: string; service?: string }) =>
+    apiRequest<{ sent?: boolean; message?: string; status?: string }>('/api/v1/notifications/test-email', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  /* -------------------- Ward New Endpoints -------------------- */
+
+  getRunbooks: () => apiRequest<RunbooksResponse>('/api/v1/runbooks'),
+
+  searchRunbooks: (query: string, limit = 5, threshold = 0.5) =>
+    apiRequest<{ results: RunbookSearchResult[]; match_mode?: string }>('/api/v1/runbooks/search', {
+      method: 'POST',
+      body: JSON.stringify({ query, limit, threshold }),
+    }),
+
+  getApprovals: (statusFilter?: string) => {
+    const query = statusFilter ? `?status_filter=${encodeURIComponent(statusFilter)}` : '';
+    return apiRequest<ApprovalsResponse>(`/api/v1/approvals${query}`);
   },
 
-  /**
-   * Connect to real-time events WebSocket stream
-   */
+  decideApproval: (actionId: string, decision: 'approve' | 'reject', operatorId = 'ward-operator') =>
+    apiRequest<{ ok?: boolean; success?: boolean; status?: string; message?: string; action_id?: string }>(
+      `/api/v1/approvals/${encodeURIComponent(actionId)}/decision`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ decision, operator_id: operatorId }),
+      },
+      35000
+    ),
+
+  searchSkills: (q = '', limit = 12) => {
+    const params = new URLSearchParams();
+    if (q) params.set('q', q);
+    params.set('limit', String(limit));
+    return apiRequest<SkillsSearchResponse>(`/api/v1/skills/search?${params.toString()}`, {}, 10000);
+  },
+
+  sendAgentChat: (payload: {
+    messages: Array<{ role: 'user' | 'assistant'; content: string }>;
+    session_id?: string;
+    context_incident_id?: string;
+    attached_skills?: string[];
+  }) =>
+    apiRequest<{
+      session_id: string;
+      reply_id: string;
+      created_at: string;
+      mode: 'gemini' | 'tool-router';
+      tools_used?: AgentToolTrace[];
+      parts: GenUIPart[];
+    }>(
+      '/api/v1/agent/chat',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+      45000
+    ),
+
   connectWebSocket: (
-    onMessage: (data: any) => void,
-    onStatusChange?: (connected: boolean) => void,
-    onError?: (err: Event) => void
+    onMessage: (data: Record<string, unknown>) => void,
+    onStatusChange?: (connected: boolean) => void
   ): { disconnect: () => void } => {
     let ws: WebSocket | null = null;
     let reconnectTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -205,36 +264,26 @@ export const ApiService = {
 
     const connect = () => {
       try {
-        const wsUrl = `${getWsBaseUrl()}/api/v1/ws/events`;
-        ws = new WebSocket(wsUrl);
-
-        ws.onopen = () => {
-          if (onStatusChange) onStatusChange(true);
-        };
-
+        ws = new WebSocket(`${getWsBaseUrl()}/api/v1/ws/events`);
+        ws.onopen = () => onStatusChange?.(true);
         ws.onmessage = (event) => {
           try {
-            const data = JSON.parse(event.data);
-            onMessage(data);
-          } catch (err) {
-            console.error('Failed to parse WebSocket JSON:', err);
+            onMessage(JSON.parse(event.data));
+          } catch {
+            // ignore malformed event payload
           }
         };
-
-        ws.onerror = (err) => {
-          if (onError) onError(err);
-        };
-
         ws.onclose = () => {
-          if (onStatusChange) onStatusChange(false);
+          onStatusChange?.(false);
           if (!isExplicitlyClosed) {
-            // Auto-reconnect after 3 seconds
-            reconnectTimeout = setTimeout(connect, 3000);
+            reconnectTimeout = setTimeout(connect, 4000);
           }
         };
-      } catch (e) {
-        console.error('WebSocket connection initialization error:', e);
-        if (onStatusChange) onStatusChange(false);
+        ws.onerror = () => {
+          onStatusChange?.(false);
+        };
+      } catch {
+        onStatusChange?.(false);
         if (!isExplicitlyClosed) {
           reconnectTimeout = setTimeout(connect, 5000);
         }
@@ -242,16 +291,12 @@ export const ApiService = {
     };
 
     connect();
-
     return {
       disconnect: () => {
         isExplicitlyClosed = true;
         if (reconnectTimeout) clearTimeout(reconnectTimeout);
-        if (ws) {
-          ws.close();
-        }
+        ws?.close();
       },
     };
   },
 };
-

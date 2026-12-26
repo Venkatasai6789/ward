@@ -13,7 +13,6 @@ import pytest
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 WORKFLOW_PATH = BASE_DIR / "workflows" / "n8n_supabase_rag_incident_response.json"
-REF_WORKFLOW_PATH = BASE_DIR / "_reference_repos" / "RAG_with_n8n" / "RAG Agent.json"
 
 
 def test_n8n_workflow_file_exists_and_valid_json():

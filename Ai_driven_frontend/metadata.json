@@ -1,6 +1,6 @@
 {
-  "name": "AURORA SRE",
-  "description": "Autonomous AI SRE First-Responder Control Plane dashboard with live topology, automated incident triage, safety pipeline, chaos engineering simulation, and post-mortem reports.",
+  "name": "Ward",
+  "description": "Autonomous incident operations control plane with agentic triage, safety guardrails, directed flow graph, runbook retrieval, and skills.sh discovery.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

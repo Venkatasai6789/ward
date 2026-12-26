@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="color-scheme" content="light only" />
+  <meta name="supported-color-schemes" content="light only" />
+  <title>Ward &middot; ${title}</title>
+  <style type="text/css">
+    body, table, td, p, a, span { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+    table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+    img { -ms-interpolation-mode: bicubic; border: 0; outline: none; text-decoration: none; }
+    body { margin: 0; padding: 0; width: 100% !important; background-color: #F1F0EE; }
+    a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; font-size: inherit !important; font-family: inherit !important; font-weight: inherit !important; line-height: inherit !important; }
+    u + .body a { color: inherit; text-decoration: none; }
+    u + .body .btn-primary-link { color: #FFFFFF !important; }
+    u + .body .btn-danger-link { color: #B42332 !important; }
+    u + .body .btn-light-link { color: #111214 !important; }
+    @media only screen and (max-width: 600px) {
+      .outer-pad { padding: 0 !important; }
+      .email-shell { width: 100% !important; min-width: 0 !important; max-width: 100% !important; border-radius: 0 !important; border-left: 0 !important; border-right: 0 !important; border-top: 0 !important; }
+      .round-top { border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
+      .round-bottom { border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+      .pad-x { padding-left: 16px !important; padding-right: 16px !important; }
+      .card-pad { padding: 16px !important; }
+      .hero-title { font-size: 20px !important; line-height: 1.25 !important; }
+      .btn-col-left { display: block !important; width: 100% !important; padding-right: 0 !important; padding-bottom: 8px !important; box-sizing: border-box !important; }
+      .btn-col-right { display: block !important; width: 100% !important; padding-left: 0 !important; box-sizing: border-box !important; }
+      .hide-mobile { display: none !important; width: 0 !important; max-height: 0 !important; overflow: hidden !important; font-size: 0 !important; line-height: 0 !important; }
+      .runbook-cell { display: block !important; width: 100% !important; padding: 12px 14px 6px 14px !important; box-sizing: border-box !important; }
+      .runbook-right { display: block !important; width: 100% !important; text-align: left !important; padding: 0 14px 12px 14px !important; box-sizing: border-box !important; }
+      .remed-label { display: block !important; width: 100% !important; text-align: left !important; padding-bottom: 6px !important; }
+      .remed-badge { display: block !important; width: 100% !important; text-align: left !important; padding-left: 0 !important; }
+      .cta-pad { padding: 20px 18px !important; width: 100% !important; border-radius: 12px !important; }
+      .fluid-col { max-width: 100% !important; width: 100% !important; }
+      .fluid-col-pad { padding-right: 0 !important; padding-bottom: 12px !important; }
+    }
+  </style>
+</head>
+<body class="body" bgcolor="#F1F0EE" style="margin:0;padding:0;background-color:#F1F0EE;font-family:'Geist','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#111214;-webkit-font-smoothing:antialiased;">
+  <!-- Inbox preheader snippet (hidden + whitespace padded) -->
+  <div style="display:none;font-size:1px;color:#F1F0EE;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">
+    ${severity} &middot; ${service} (${instance}) &mdash; ${root_cause}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;
+  </div>
+
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#F1F0EE" style="background-color:#F1F0EE;border-collapse:separate;border-spacing:0;">
+    <tr>
+      <td align="center" class="outer-pad" style="padding:28px 12px;">
+
+        <!-- Main Responsive Card (max 600px, explicit separate borders for Gmail border-radius) -->
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" class="email-shell" bgcolor="#FFFFFF" style="max-width:600px;width:100%;background-color:#FFFFFF;border:1px solid #E4E2DE;border-radius:14px;border-collapse:separate;border-spacing:0;">
+
+          <!-- Top Brand Bar -->
+          <tr>
+            <td class="pad-x round-top" bgcolor="#F6F5F3" style="background-color:#F6F5F3;padding:20px 32px 6px 32px;border-top-left-radius:13px;border-top-right-radius:13px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:separate;border-spacing:0;">
+                <tr>
+                  <td valign="middle" style="vertical-align:middle;">
+                    <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="border-collapse:separate;border-spacing:0;">
+                      <tr>
+                        <td valign="middle" style="vertical-align:middle;padding-right:9px;">
+                          <img src="${logo_src}" width="26" height="26" alt="Ward" style="display:block;width:26px;height:26px;border:0;" />
+                        </td>
+                        <td valign="middle" style="vertical-align:middle;font-family:'Geist','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:17px;font-weight:600;letter-spacing:-0.03em;color:#111214;line-height:1;">
+                          Ward
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                  <td align="right" valign="middle" style="vertical-align:middle;">
+                    <span style="display:inline-block;padding:5px 10px;border-radius:6px;font-family:'Geist','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;font-weight:600;letter-spacing:0.03em;line-height:1;text-transform:uppercase;background-color:${severity_bg};color:${severity_color};border:1px solid ${severity_border};white-space:nowrap;">
+                      ${severity}
+                    </span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Seamless Editorial Hero Illustration (explicit width + height for zero CLS) -->
+          <tr>
+            <td bgcolor="#F6F5F3" style="background-color:#F6F5F3;padding:0;line-height:0;font-size:0;border-bottom:1px solid #EAE8E4;">
+              <img src="${hero_src}" width="600" height="308" alt="Engineer reviewing an incident runbook in Ward" style="display:block;width:100%;max-width:600px;height:auto;border:0;outline:none;text-decoration:none;" />
+            </td>
+          </tr>
+
+          <!-- Hero Title & Subtitle -->
+          <tr>
+            <td class="pad-x" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:28px 32px 20px 32px;">
+              <h1 class="hero-title" style="margin:0 0 8px 0;font-family:'Geist','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:24px;line-height:1.22;font-weight:600;letter-spacing:-0.03em;color:#111214;">
+                ${title}
+              </h1>
+              <p style="margin:0;font-family:'Geist','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#666A72;">
+                Detected on <span style="color:#111214;font-weight:500;">${service}</span> (${instance}). Review the matched runbook and proposed action below.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Card 1: Incident Summary -->
+          <tr>
+            <td class="pad-x" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:0 32px 16px 32px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#F7F6F5" style="background-color:#F7F6F5;border:1px solid #EAE8E4;border-radius:12px;border-collapse:separate;border-spacing:0;">
+                <tr>
+                  <td class="card-pad" style="padding:20px 22px;border-radius:12px;">
+                    <div style="font-family:'Geist','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;letter-spacing:-0.015em;color:#111214;margin-bottom:10px;">
+                      Incident summary
+                    </div>
+
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:separate;border-spacing:0;">
+                      <tr>
+                        <td valign="top" style="padding:10px 8px 10px 0;font-size:13px;color:#666A72;border-bottom:1px solid #E4E2DE;">Incident ID</td>
+                        <td align="right" valign="top" style="padding:10px 0 10px 8px;font-size:12px;font-family:'Geist Mono',Consolas,Monaco,'Courier New',monospace;font-weight:500;color:#111214;border-bottom:1px solid #E4E2DE;word-break:break-all;">${incident_id}</td>
+                      </tr>
+                      <tr>
+                        <td valign="top" style="padding:10px 8px 10px 0;font-size:13px;color:#666A72;border-bottom:1px solid #E4E2DE;">Service</td>
+                        <td align="right" valign="top" style="padding:10px 0 10px 8px;font-size:13px;font-weight:500;color:#111214;border-bottom:1px solid #E4E2DE;">${service}</td>
+                      </tr>
+                      <tr>
+                        <td valign="top" style="padding:10px 8px 10px 0;font-size:13px;color:#666A72;border-bottom:1px solid #E4E2DE;">Source</td>
+                        <td align="right" valign="top" style="padding:10px 0 10px 8px;font-size:13px;font-weight:500;color:#111214;border-bottom:1px solid #E4E2DE;">${source}</td>
+                      </tr>
+                      <tr>
+                        <td valign="top" style="padding:10px 8px 16px 0;font-size:13px;color:#666A72;">Detected</td>
+                        <td align="right" valign="top" style="padding:10px 0 16px 8px;font-size:13px;font-weight:500;color:#111214;">${timestamp}</td>
+                      </tr>
+                    </table>
+
+                    <div style="font-size:12px;font-weight:500;color:#666A72;margin-bottom:6px;">
+                      Matched runbook
+                    </div>
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#FFFFFF" style="background-color:#FFFFFF;border:1px solid #E4E2DE;border-radius:10px;border-collapse:separate;border-spacing:0;">
+                      <tr>
+                        <td class="runbook-cell" style="padding:13px 16px;vertical-align:middle;border-top-left-radius:10px;border-bottom-left-radius:10px;">
+                          <div style="font-size:13.5px;font-weight:600;line-height:1.35;letter-spacing:-0.01em;color:#111214;">
+                            ${matched_runbook}
+                          </div>
+                        </td>
+                        <td align="right" class="runbook-right" style="padding:13px 16px 13px 8px;vertical-align:middle;white-space:nowrap;border-top-right-radius:10px;border-bottom-right-radius:10px;">
+                          <span style="display:inline-block;padding:4px 9px;border-radius:6px;font-family:'Geist Mono',Consolas,Monaco,'Courier New',monospace;font-size:11.5px;font-weight:500;background-color:#EEEFF9;color:#43489A;">
+                            ${similarity_pct} match
+                          </span>
+                        </td>
+                      </tr>
+                    </table>
+
+                    <!-- Inline Approval Actions -->
+                    ${action_buttons_html}
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Card 2: Triage Details (Hybrid Fluid 2-Col Grid — works even if Gmail strips @media) -->
+          <tr>
+            <td class="pad-x" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:0 32px 16px 32px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#F7F6F5" style="background-color:#F7F6F5;border:1px solid #EAE8E4;border-radius:12px;border-collapse:separate;border-spacing:0;">
+                <tr>
+                  <td class="card-pad" style="padding:20px 22px;border-radius:12px;">
+                    <div style="font-family:'Geist','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;letter-spacing:-0.015em;color:#111214;margin-bottom:14px;">
+                      Triage details
+                    </div>
+
+                    <div style="font-size:0;padding-bottom:16px;border-bottom:1px solid #E4E2DE;margin-bottom:16px;">
+                      <!--[if mso]><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td width="50%" valign="top"><![endif]-->
+                      <div class="fluid-col" style="display:inline-block;width:100%;max-width:244px;vertical-align:top;">
+                        <div class="fluid-col-pad" style="padding-right:16px;padding-bottom:4px;">
+                          <div style="font-size:12px;font-weight:500;color:#666A72;margin-bottom:4px;">Root cause</div>
+                          <div style="font-size:13px;line-height:1.5;color:#111214;">${root_cause}</div>
+                        </div>
+                      </div>
+                      <!--[if mso]></td><td width="50%" valign="top"><![endif]-->
+                      <div class="fluid-col" style="display:inline-block;width:100%;max-width:244px;vertical-align:top;">
+                        <div style="padding-bottom:4px;">
+                          <div style="font-size:12px;font-weight:500;color:#666A72;margin-bottom:4px;">Diagnostics</div>
+                          <div style="font-size:13px;line-height:1.5;color:#4B4E54;">${diagnostic_summary}</div>
+                        </div>
+                      </div>
+                      <!--[if mso]></td></tr></table><![endif]-->
+                    </div>
+
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-bottom:8px;border-collapse:separate;border-spacing:0;">
+                      <tr>
+                        <td valign="middle" class="remed-label" style="font-size:12px;font-weight:500;color:#666A72;">
+                          Proposed remediation
+                        </td>
+                        <td align="right" valign="middle" class="remed-badge" style="padding-left:8px;">
+                          <span style="display:inline-block;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:500;letter-spacing:0.01em;background-color:${guardrail_bg};color:${guardrail_color};white-space:nowrap;">
+                            ${guardrail_status}
+                          </span>
+                        </td>
+                      </tr>
+                    </table>
+
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#111214" style="background-color:#111214;border-radius:9px;border-collapse:separate;border-spacing:0;margin-bottom:10px;">
+                      <tr>
+                        <td style="padding:12px 14px;font-family:'Geist Mono',Consolas,Monaco,'Courier New',monospace;font-size:12px;line-height:1.45;color:#FBFBF9;word-break:break-all;border-radius:9px;">
+                          <span style="color:#8E939E;">$</span> ${proposed_command}
+                        </td>
+                      </tr>
+                    </table>
+
+                    <div style="font-size:12px;line-height:1.45;color:#666A72;">
+                      ${approval_note}
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Card 3: Obsidian CTA Block (bulletproof button + explicit rounded cell corners) -->
+          <tr>
+            <td class="pad-x" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:0 32px 26px 32px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#111214" style="background-color:#111214;border-radius:12px;border-collapse:separate;border-spacing:0;">
+                <tr>
+                  <td class="cta-pad" valign="middle" style="padding:26px 12px 26px 28px;border-top-left-radius:12px;border-bottom-left-radius:12px;">
+                    <div style="font-family:'Geist','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:19px;line-height:1.25;font-weight:600;letter-spacing:-0.025em;color:#FFFFFF;margin-bottom:8px;">
+                      Inspect in Ward
+                    </div>
+                    <div style="font-size:13px;line-height:1.5;color:#B8BAC0;margin-bottom:18px;max-width:290px;">
+                      View the incident timeline, runbook match, and execution audit log.
+                    </div>
+                    <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="border-collapse:separate;border-spacing:0;">
+                      <tr>
+                        <td align="center" bgcolor="#FBFBF9" style="background-color:#FBFBF9;border-radius:10px;">
+                          <a href="${dashboard_url}" class="btn-light-link" style="display:inline-block;padding:10px 18px;font-family:'Geist','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13.5px;font-weight:500;line-height:1.2;letter-spacing:-0.01em;color:#111214;text-decoration:none;border-radius:10px;">
+                            Go to dashboard
+                          </a>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                  <td width="180" align="right" valign="bottom" class="hide-mobile" style="width:180px;line-height:0;font-size:0;padding:0;border-top-right-radius:12px;border-bottom-right-radius:12px;">
+                    <img src="${watermark_src}" width="180" height="165" alt="" style="display:block;width:180px;height:165px;border:0;border-bottom-right-radius:12px;" />
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Footer Brand Sign-off -->
+          <tr>
+            <td class="pad-x" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:4px 32px 24px 32px;text-align:center;">
+              <p style="margin:0 0 16px 0;font-size:12px;line-height:1.5;color:#666A72;">
+                Sent automatically by Ward. Do not forward signed approval links.
+              </p>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:0 auto;border-collapse:separate;border-spacing:0;">
+                <tr>
+                  <td valign="middle" style="padding-right:7px;">
+                    <img src="${logo_src}" width="20" height="20" alt="Ward" style="display:block;width:20px;height:20px;border:0;" />
+                  </td>
+                  <td valign="middle" style="font-size:15px;font-weight:600;letter-spacing:-0.03em;color:#111214;">
+                    Ward
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Bottom Bar -->
+          <tr>
+            <td class="pad-x round-bottom" bgcolor="#FBFBF9" style="background-color:#FBFBF9;padding:15px 32px;border-top:1px solid #EAE8E4;border-bottom-left-radius:13px;border-bottom-right-radius:13px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:separate;border-spacing:0;">
+                <tr>
+                  <td style="font-size:11.5px;color:#666A72;">
+                    &copy; Ward
+                  </td>
+                  <td align="right" style="font-size:11.5px;color:#666A72;">
+                    Autonomous Incident Operations
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

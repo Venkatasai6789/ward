@@ -51,6 +51,8 @@ class SafetyGuard:
         (r"\b(chmod\s+-R\s+777|chown\s+-R)\b", "Broad recursive permission alteration", "High"),
         (r"\b(sudo\s+su|su\s+-|visudo)\b", "Privilege escalation attempts", "Critical"),
         (r"\b(base64\s+-d|eval|sh\s+-c|bash\s+-c)\b", "Obfuscated shell command execution wrapper", "High"),
+        (r"\bsystemctl\s+(restart|stop|reload)\s+(postgresql|postgres|mysql|mariadb|mongod|redis-server)\b", "Primary database service restart or stop", "High"),
+        (r"\b(pg_terminate_backend|pg_cancel_backend)\s*\(", "Terminating active PostgreSQL backend session", "High"),
     ]
 
     # Explicit Safe Patterns (Allowlist - Permitted for Direct Execution)
@@ -64,11 +66,26 @@ class SafetyGuard:
         (r"^find\s+/var/log\s+.*-exec\s+truncate\s+-s\s+0\s+\{\}\s+\+$", "Safe application log truncation", "Low"),
         (r"^(df|free|ps|top|uptime|netstat|ss|curl|ping|iostat|vmstat|lsof)\b", "Read-only system diagnostic command", "Low"),
         (r"^redis-cli\s+(ping|info|dbsize|memory\s+usage)\b", "Read-only Redis diagnostic", "Low"),
+        (r"^SELECT\s+(?!.*\b(pg_terminate_backend|pg_cancel_backend|pg_sleep|pg_reload_conf|into|for\s+update|insert|update|delete|drop|alter|create|truncate|grant|revoke)\b)[\s\S]+?\bFROM\b\s+[a-zA-Z0-9_\.]+", "Read-only SQL diagnostic query", "Low"),
     ]
 
     @classmethod
     def split_compound_command(cls, command: str) -> List[str]:
         """Split chained or piped shell commands into individual executable sub-commands."""
+        # Preserve multi-line single SQL SELECT statements (strictly no shell chaining or foreign lines)
+        stripped = command.strip()
+        if (
+            re.match(r"^SELECT\b", stripped, re.IGNORECASE)
+            and not re.search(r"(&&|\|\||\|)", stripped)
+            and len([s for s in stripped.split(";") if s.strip()]) <= 1
+        ):
+            sql_lines = [ln.strip() for ln in stripped.splitlines() if ln.strip()]
+            if len(sql_lines) > 1 and all(
+                re.match(r"^(?:(FROM|WHERE|GROUP|ORDER|LIMIT|OFFSET|FETCH|HAVING|JOIN|LEFT|RIGHT|INNER|OUTER|CROSS|ON|AND|OR|UNION|AS|SELECT)\b|[,\)])", ln, re.IGNORECASE)
+                for ln in sql_lines[1:]
+            ):
+                collapsed = re.sub(r"\s+", " ", stripped.rstrip(";").strip())
+                return [collapsed]
         # Split on &&, ||, ;, |, and newlines
         parts = re.split(r"(&&|\|\||;|\||\n)", command)
         sub_cmds = [p.strip() for p in parts if p.strip() and p not in ("&&", "||", ";", "|")]
